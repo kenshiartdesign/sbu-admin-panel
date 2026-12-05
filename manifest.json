@@ -1,21 +1,21 @@
 {
   "name": "SBU - Admin Panel",
   "short_name": "SBU Admin",
-  "description": "Dashboard Admin & HRD SBU",
+  "description": "Dashboard Admin & HRD PT Sentra Bhakti Utama",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#050806",
-  "theme_color": "#3b82f6",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "https://lh3.googleusercontent.com/d/1PfAOVH8gTd2QK4ayJy9yhF21EFIQ__JJ",
+      "src": "https://lh3.googleusercontent.com/d/1nJYFyA8ykEVMM29pkwlhyPOONd7AjFtA",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://lh3.googleusercontent.com/d/1PfAOVH8gTd2QK4ayJy9yhF21EFIQ__JJ",
+      "src": "https://lh3.googleusercontent.com/d/1nJYFyA8ykEVMM29pkwlhyPOONd7AjFtA",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
