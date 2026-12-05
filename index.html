@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WebAdmin - PT SENTRA BHAKTI UTAMA</title>
+
+<!-- ===== PWA META TAGS ===== -->
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SBU Admin">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1nJYFyA8ykEVMM29pkwlhyPOONd7AjFtA">
+<link rel="icon" type="image/x-icon" href="https://lh3.googleusercontent.com/d/1nJYFyA8ykEVMM29pkwlhyPOONd7AjFtA">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -568,11 +579,9 @@ if(res.status==='success'){showToast('Karyawan berhasil ditambahkan!','success')
 });
 }
 async function saveSlip(){showConfirm('Yakin ingin mengirim slip gaji ini?',async function(){const res=await fetchGAS('adminCreateSlip',{username:document.getElementById('gajiUser').value,periode:document.getElementById('gajiPeriode').value,total:document.getElementById('gajiTotal').value,gaji_pokok:document.getElementById('gajiPokok').value,tunjangan:document.getElementById('gajiTunj').value,potongan:document.getElementById('gajiPot').value,keterangan:'Slip Gaji Bulanan'});if(res.status==='success')showToast('Slip gaji berhasil dikirim!','success');else showToast('Gagal: '+res.message,'error')})}
-function exportTableToCSV(tableId,filename){const table=document.getElementById(tableId);let csv=[];const rows=table.querySelectorAll("tr");for(let i=0;i<rows.length;i++){let row=[],cols=rows[i].querySelectorAll("td, th");for(let j=0;j<cols.length;j++){let data=cols[j].innerText.replace(/(\r\n|\r|\n)/gm,"").replace(/(\s\s)/gm," ");data=data.replace(/"/g,'""');row.push('"'+data+'"')}csv.push(row.join(","))}const csvFile=new Blob([csv.join("\n")],{type:"text/csv"});const downloadLink=document.createElement("a");downloadLink.download=filename+".csv";downloadLink.href=window.URL.createObjectURL(csvFile);downloadLink.style.display="none";document.body.appendChild(downloadLink);downloadLink.click()}
+function exportTableToCSV(tableId,filename){const table=document.getElementById(tableId);let csv=[];const rows=table.querySelectorAll("tr");for(let i=0;i<rows.length;i++){let row=[],cols=rows[i].querySelectorAll("td, th");for(let j=0;j<cols.length;j++){let data=cols[j].innerText.replace(/(\r\n|\n|\r)/gm,"").replace(/(\s\s)/gm," ");data=data.replace(/"/g,'""');row.push('"'+data+'"')}csv.push(row.join(","))}const csvFile=new Blob([csv.join("\n")],{type:"text/csv"});const downloadLink=document.createElement("a");downloadLink.download=filename+".csv";downloadLink.href=window.URL.createObjectURL(csvFile);downloadLink.style.display="none";document.body.appendChild(downloadLink);downloadLink.click()}
 let rekapAbsensiCache={}; let allAbsensiData=[];
-// ===== FUNGSI HELPER: Format tanggal lokal =====
 function fmtDateLocal(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
-// ===== FUNGSI HELPER: Pairing MASUK-PULANG (Fix foto hilang saat shift lintas hari/bulan) =====
 function pairMasukPulang(data) {
 const sorted = data.slice().sort((a,b) => new Date(a[1]) - new Date(b[1]));
 const lastMasukByUser = {};
@@ -630,7 +639,6 @@ if (container) { container.innerHTML = '<div class="py-12 text-center"><div clas
 });
 return;
 }
-// ===== PAIRING DULU (sebelum filter) — Fix foto PULANG hilang =====
 const pairedData = pairMasukPulang(allAbsensiData);
 let filteredData = pairedData;
 if(filterTanggal){
@@ -683,7 +691,6 @@ return;
 renderAbsenCardsHTML(cards, container, false);
 }
 function renderRekapCards(rekapRows, filterTanggal, filterLokasi, searchQuery, container, infoEl) {
-// ===== PAIRING DULU (sebelum filter) — Fix foto PULANG hilang =====
 let filteredData = pairMasukPulang(rekapRows || []);
 if (filterTanggal) {
 filteredData = filteredData.filter(function(r) {
@@ -859,6 +866,16 @@ async function loadDaftarPengumuman() { const container = document.getElementByI
 async function togglePengumumanStatus(id, newStatus) { const savedUser = localStorage.getItem('admin_user'); let updatedBy = 'admin'; if (savedUser) { try { updatedBy = JSON.parse(savedUser).username; } catch(e) {} } showConfirm(`Yakin ingin mengubah status menjadi <b>${newStatus}</b>?`, async function() { try { const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'updatePengumumanStatus', id: id, status: newStatus, updated_by: updatedBy }) }); const result = await res.json(); if (result.status === 'success') { showToast('Status berhasil diupdate!', 'success'); loadDaftarPengumuman(); } else { showToast('Gagal: ' + result.message, 'error'); } } catch (e) { showToast('Error: ' + e.message, 'error'); } }); }
 function deletePengumuman(id, judul) { const savedUser = localStorage.getItem('admin_user'); let deletedBy = 'admin'; if (savedUser) { try { deletedBy = JSON.parse(savedUser).username; } catch(e) {} } showConfirm(`Yakin ingin menghapus pengumuman <b>"${judul}"</b>?<br><br><span class="text-red-600 font-bold">⚠️ Tindakan ini tidak dapat dibatalkan!</span>`, async function() { try { const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'deletePengumuman', id: id, deleted_by: deletedBy }) }); const result = await res.json(); if (result.status === 'success') { showToast('Pengumuman berhasil dihapus!', 'success'); loadDaftarPengumuman(); } else { showToast('Gagal: ' + result.message, 'error'); } } catch (e) { showToast('Error: ' + e.message, 'error'); } }); }
 setAdminTab('dashboard');
+</script>
+<!-- PWA Service Worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => console.log('[PWA] SW registered:', reg.scope))
+      .catch(err => console.log('[PWA] SW registration failed:', err));
+  });
+}
 </script>
 </body>
 </html>
